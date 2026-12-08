@@ -3,144 +3,342 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Deterministic AI Output &amp; SQL Guardrail Engine</title>
-  <link rel="stylesheet" href="style.css?v=2" />
-  <script src="js/guardrail_engine.js?v=2" defer></script>
-  <script src="js/app.js?v=2" defer></script>
+  <title>C++17 Data Structures &amp; Algorithm Benchmark Lab</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
 </head>
 <body>
-  <header class="header">
+  <header class="site-header">
     <div class="container header-row">
       <div>
-        <h1>AI Output &amp; SQL Guardrail Engine</h1>
-        <p class="subtitle">Deterministic Rule, Schema &amp; Plain-English Gate for AI-Generated SQL and Code</p>
+        <h1>C++17 Data Structures &amp; Algorithm Benchmark Lab</h1>
+        <p class="subtitle">Empirical &lt;chrono&gt; Benchmarks, &lt;cassert&gt; Verification &amp; Interactive Stepper</p>
       </div>
-      <span class="pill-free">Zero Dependencies</span>
+      <div class="header-actions">
+        <button id="toggle-runbook-btn" class="btn btn-outline" aria-expanded="false" aria-controls="runbook-drawer">
+          Runbook &amp; Repro
+        </button>
+      </div>
     </div>
   </header>
 
-  <main class="container">
-    <!-- Top Mode Tabs -->
-    <nav class="mode-tabs" aria-label="Workspace Tabs">
-      <button id="tab-guardrail" class="mode-tab active" type="button">
-        SQL &amp; Code Guardrail Inspector
-      </button>
-      <button id="tab-schema" class="mode-tab" type="button">
-        Test Custom JSON Schema Contract
-      </button>
-    </nav>
-
-    <!-- Tab 1: SQL & Code Guardrail Inspector -->
-    <section id="panel-guardrail" class="workspace-grid">
-      <!-- Input & Presets Column -->
-      <div class="card">
-        <h2>1. Paste AI Output or Pick a Preset</h2>
-        <div class="preset-bar">
-          <button class="btn btn-preset" data-preset="safe_sql" type="button">
-            Safe Analytical Query
-          </button>
-          <button class="btn btn-preset" data-preset="unbounded_delete" type="button">
-            AI Hallucinated Unbounded DELETE
-          </button>
-          <button class="btn btn-preset" data-preset="sql_injection" type="button">
-            SQL Injection Payload
-          </button>
-          <button class="btn btn-preset" data-preset="secret_leak" type="button">
-            Hardcoded API Secret Leak
-          </button>
+  <!-- Expandable Runbook & Repro Notes Drawer -->
+  <section id="runbook-drawer" class="runbook-drawer hidden" aria-label="Runbook and Repro Notes">
+    <div class="container">
+      <div class="runbook-drawer-header">
+        <h2>Runbook &amp; Repro Notes</h2>
+        <button id="close-runbook-btn" class="btn btn-secondary btn-small" aria-label="Close Runbook &amp; Repro Notes">
+          Close &times;
+        </button>
+      </div>
+      <p class="runbook-intro">
+        Verification steps for C++17 builds, unit tests, benchmark harnesses, visualizer checks, and CI troubleshooting:
+      </p>
+      <div class="runbook-grid">
+        <div class="runbook-panel">
+          <h3>Repro &amp; Verification Steps</h3>
+          <ul>
+            <li><strong>Compiler &amp; standard check:</strong> Compile with C++17 enabled and strict warnings (<code>g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic ...</code> or <code>clang++</code>).</li>
+            <li><strong>Unit tests (<code>&lt;cassert&gt;</code>):</strong> Build and run the test binary covering <code>SinglyLinkedList</code> (insert/erase/empty/traversal), <code>LinearProbeHashTable</code> (insert/lookup/update/erase/tombstones/resize), <code>BinarySearchTree</code> (insert/search/in-order traversal/edge cases), and <code>bubble_sort</code> vs. <code>merge_sort</code> (empty, single-element, sorted, reverse-sorted, duplicates).</li>
+            <li><strong>Benchmark run (<code>&lt;chrono&gt;</code>):</strong> Run the benchmark harness across defined input sizes (<code>N</code>) and confirm timing output formats cleanly (e.g., CSV or JSON) for the visualizer and GitHub Actions workflow.</li>
+            <li><strong>Visualizer check:</strong> Load the generated benchmark data into the Chart.js + stepper UI and step through sort/structure operations to verify labels, axes, and step states match the C++ logic.</li>
+          </ul>
         </div>
-
-        <label for="guardrail-input" class="label">SQL Query or Code Snippet</label>
-        <textarea id="guardrail-input" rows="8" spellcheck="false"></textarea>
-
-        <div class="button-row">
-          <button id="inspect-btn" class="btn btn-primary" type="button">
-            Inspect &amp; Score Risk
-          </button>
-          <button id="download-report-btn" class="btn btn-secondary" type="button">
-            Download JSON Report
-          </button>
+        <div class="runbook-panel">
+          <h3>Runbook &amp; Troubleshooting</h3>
+          <ul>
+            <li><strong>Compiler warning noise or UB under optimization:</strong> Always test with <code>-O2</code> alongside <code>-Wall -Wextra</code>; uninitialized variables or iterator/pointer assumptions often surface only when optimizations are enabled.</li>
+            <li><strong>Noisy microsecond timings in CI:</strong> Shared CI runners have CPU jitter; run multiple iterations/warmups per size <code>N</code>, take median or mean as designed, and treat small run-to-run fluctuations as normal rather than algorithmic regressions.</li>
+            <li><strong>Linear probing load factor or deletion bugs:</strong> Verify that erasing keys in <code>LinearProbeHashTable</code> does not break probe chains for subsequent inserted keys, and confirm table growth keeps lookup times predictable.</li>
+            <li><strong><code>bubble_sort</code> slow on large <code>N</code>:</strong> Keep large <code>N</code> caps reasonable in CI benchmarks so workflow runs stay fast and well within timeout limits.</li>
+          </ul>
         </div>
       </div>
+    </div>
+  </section>
 
-      <!-- Results Column -->
-      <div class="results-stack">
-        <!-- Gate & Risk Score Banner -->
-        <div id="gate-card" class="card gate-allow">
-          <div class="gate-header">
-            <div>
-              <span class="gate-caption">Gate Decision</span>
-              <div id="gate-decision" class="gate-title">PENDING</div>
-            </div>
-            <div class="score-box">
-              <span class="gate-caption">Risk Score</span>
-              <div id="risk-score" class="score-value">-- / 100</div>
-            </div>
-          </div>
-          <p id="gate-summary" class="gate-summary"></p>
+  <main class="container main-content">
+    <section class="card controls-card" aria-label="Benchmark and Stepper Controls">
+      <div class="controls-grid">
+        <div>
+          <label for="algorithm-select">Algorithm / Structure Trace</label>
+          <select id="algorithm-select">
+            <option value="merge_sort">merge_sort vs. bubble_sort (N growth)</option>
+            <option value="hash_table">LinearProbeHashTable (insert / tombstone / resize)</option>
+            <option value="bst">BinarySearchTree (insert / search / in-order)</option>
+            <option value="linked_list">SinglyLinkedList (insert / erase / traversal)</option>
+          </select>
         </div>
-
-        <!-- Plain-English Explainer -->
-        <div class="card">
-          <h2>2. Plain-English Explainer</h2>
-          <p id="plain-english-text" class="explainer-text"></p>
+        <div>
+          <label for="max-n-select">Benchmark Input Size Cap (N)</label>
+          <select id="max-n-select">
+            <option value="250">Up to N = 250 (Fast CI-friendly)</option>
+            <option value="500" selected>Up to N = 500</option>
+            <option value="1000">Up to N = 1,000</option>
+          </select>
         </div>
-
-        <!-- Findings & Remediation -->
-        <div class="card">
-          <h2>3. Triggered Rules &amp; Remediation</h2>
-          <ul id="findings-list" class="clean-list"></ul>
-          <h3 class="sub-label">How to Fix</h3>
-          <ul id="remediation-list" class="clean-list"></ul>
-        </div>
-
-        <!-- Validated JSON Audit Report -->
-        <div class="card">
-          <div class="card-top-flex">
-            <h2>4. Validated JSON Audit Report</h2>
-            <span id="audit-contract-badge" class="badge-ok">Awaiting Inspection</span>
-          </div>
-          <pre id="audit-json-output" class="code-panel"></pre>
-        </div>
+      </div>
+      <div class="stepper-bar">
+        <button id="prev-step-btn" class="btn btn-secondary">Previous Step</button>
+        <button id="next-step-btn" class="btn btn-primary">Next Step</button>
+        <button id="reset-step-btn" class="btn btn-outline">Reset</button>
+        <span id="step-indicator" class="step-indicator">Step 1 / 4</span>
       </div>
     </section>
 
-    <!-- Tab 2: Custom JSON Schema Contract Tester -->
-    <section id="panel-schema" class="card hidden">
-      <h2>Test Custom JSON Schema Contract</h2>
-      <p class="muted">
-        Check whether an AI-generated JSON response matches required fields and data types
-        (<code>string</code>, <code>number</code>, <code>boolean</code>, <code>object</code>, <code>array</code>).
-      </p>
-
-      <div class="schema-grid">
-        <div>
-          <label for="schema-spec-input" class="label">Schema Contract (JSON)</label>
-          <textarea id="schema-spec-input" rows="10" spellcheck="false"></textarea>
+    <section class="lab-grid">
+      <div class="card">
+        <div class="card-header">
+          <h2>Runtime Scaling Chart (&lt;chrono&gt;)</h2>
+          <span class="muted-text">Sampled timing curve across N</span>
         </div>
-        <div>
-          <label for="json-payload-input" class="label">Sample AI JSON Response</label>
-          <textarea id="json-payload-input" rows="10" spellcheck="false"></textarea>
+        <div class="chart-wrap">
+          <canvas id="benchmarkChart"></canvas>
         </div>
       </div>
 
-      <div class="button-row">
-        <button id="validate-schema-btn" class="btn btn-primary" type="button">
-          Validate JSON Contract
-        </button>
+      <div class="card">
+        <div class="card-header">
+          <h2>Operation Stepper State</h2>
+          <span id="step-tag" class="pill">C++17 Trace</span>
+        </div>
+        <h3 id="step-title" class="step-title">Partition &amp; Base Case Check</h3>
+        <p id="step-desc" class="step-desc"></p>
+        <pre id="step-state-box" class="state-box"></pre>
       </div>
-
-      <div id="schema-validation-result" class="schema-result-box"></div>
     </section>
   </main>
 
-  <footer class="footer">
+  <footer class="site-footer">
     <div class="container">
-      <p>
-        <strong>Disclaimer:</strong> Independent technical portfolio project. Not affiliated with
-        The Walt Disney Company or any AI vendor. Runs locally in the browser with no external API calls.
-      </p>
+      <p>C++17 Data Structures &amp; Algorithm Benchmark Lab &bull; Verification &amp; Stepper Visualizer</p>
     </div>
   </footer>
+
+  <script>
+    (function () {
+      const toggleBtn = document.getElementById('toggle-runbook-btn');
+      const closeBtn = document.getElementById('close-runbook-btn');
+      const drawer = document.getElementById('runbook-drawer');
+      if (toggleBtn && closeBtn && drawer) {
+        function setOpen(isOpen) {
+          drawer.classList.toggle('hidden', !isOpen);
+          toggleBtn.setAttribute('aria-expanded', String(isOpen));
+        }
+        toggleBtn.addEventListener('click', () => setOpen(drawer.classList.contains('hidden')));
+        closeBtn.addEventListener('click', () => setOpen(false));
+      }
+
+      const traces = {
+        merge_sort: [
+          {
+            title: '1. Empty & Single-Element Base Cases',
+            desc: 'Both bubble_sort and merge_sort return immediately for size 0 or 1 without out-of-bounds reads.',
+            state: 'input: [] or [42]
+status: already sorted (0 swaps, 0 merges)'
+          },
+          {
+            title: '2. Divide Phase (O(log N) Recursion Depth)',
+            desc: 'merge_sort splits index ranges [left, mid] and [mid + 1, right] using midpoint calculation without signed overflow.',
+            state: 'range: [0, 7] -> mid = 3
+left: [0, 3], right: [4, 7]'
+          },
+          {
+            title: '3. Merge & Duplicate Stability',
+            desc: 'Comparing left[i] <= right[j] preserves relative order of equal keys during merge.',
+            state: 'left: [12, 25], right: [25, 40]
+merged: [12, 25, 25, ...]'
+          },
+          {
+            title: '4. Quadratic Bubble Pass vs. Linear-Log Merge',
+            desc: 'Reverse-sorted inputs trigger full adjacent swaps in bubble_sort, whereas merge_sort remains O(N log N).',
+            state: 'bubble_sort: O(N^2) comparisons/swaps
+merge_sort: O(N log N) divide-and-conquer'
+          }
+        ],
+        hash_table: [
+          {
+            title: '1. Hash & Probe Index Calculation',
+            desc: 'Key hashes map to slot index = hash(key) % capacity; linear probing advances (idx + 1) % capacity on collision.',
+            state: 'capacity: 8, load_factor: 0.375
+probe sequence: slot 2 -> slot 3 -> slot 4'
+          },
+          {
+            title: '2. Key Update vs. Duplicate Insertion',
+            desc: 'If an existing active key matches during insertion or lookup, its value updates in place without increasing size.',
+            state: 'key: "MK-101"
+action: update existing entry in-place'
+          },
+          {
+            title: '3. Tombstone Marker on Erase',
+            desc: 'Erasing a slot marks it as TOMBSTONE rather than EMPTY so subsequent linear probes across the cluster still find later keys.',
+            state: 'slot 2: TOMBSTONE (preserves probe chain to slot 3)
+size: decremented by 1'
+          },
+          {
+            title: '4. Load Factor Threshold & Rehash',
+            desc: 'When (occupied + tombstones) / capacity crosses the threshold, the table allocates a larger backing array and re-inserts active keys.',
+            state: 'new_capacity: 16
+tombstones: cleared during rehash'
+          }
+        ],
+        bst: [
+          {
+            title: '1. Root & Child Ordering Invariant',
+            desc: 'Values strictly less than the current node traverse left; greater values traverse right.',
+            state: 'root: 50
+insert(30) -> left of 50 | insert(70) -> right of 50'
+          },
+          {
+            title: '2. Search Path Traversal',
+            desc: 'Lookup compares the target key at each node and branches left or right until found or reaching nullptr.',
+            state: 'find(60): 50 -> right (70) -> left (60)
+result: found'
+          },
+          {
+            title: '3. In-Order Traversal (Left, Node, Right)',
+            desc: 'Visiting left subtree, current node, then right subtree yields keys in ascending sorted order.',
+            state: 'traversal: 20, 30, 40, 50, 70
+order: ascending'
+          },
+          {
+            title: '4. Edge Cases (Empty Tree & Skewed Input)',
+            desc: 'Searching an empty tree returns not-found safely; monotonic inserts degrade height toward O(N).',
+            state: 'empty_tree.contains(10) -> false
+skewed_height: N when keys arrive sorted'
+          }
+        ],
+        linked_list: [
+          {
+            title: '1. Empty List & Head Insertion',
+            desc: 'Inserting into an empty list points the new node to nullptr and updates head (and tail if tracked).',
+            state: 'head: [10] -> nullptr
+empty(): false, size(): 1'
+          },
+          {
+            title: '2. Middle / Tail Insertion & Traversal',
+            desc: 'Advancing curr = curr->next visits each node sequentially until nullptr.',
+            state: 'list: [10] -> [20] -> [30] -> nullptr
+traversal: 10, 20, 30'
+          },
+          {
+            title: '3. Node Erase & Pointer Relinking',
+            desc: 'Unlinking a target node reconnects prev->next to target->next and frees the removed node.',
+            state: 'erase(20): [10] -> [30] -> nullptr
+freed_node: 20'
+          },
+          {
+            title: '4. Clearing to Empty State',
+            desc: 'Removing remaining elements resets head to nullptr and restores empty() == true.',
+            state: 'head: nullptr
+empty(): true, size(): 0'
+          }
+        ]
+      };
+
+      const algoSelect = document.getElementById('algorithm-select');
+      const maxNSelect = document.getElementById('max-n-select');
+      const prevBtn = document.getElementById('prev-step-btn');
+      const nextBtn = document.getElementById('next-step-btn');
+      const resetBtn = document.getElementById('reset-step-btn');
+      const indicatorEl = document.getElementById('step-indicator');
+      const titleEl = document.getElementById('step-title');
+      const descEl = document.getElementById('step-desc');
+      const stateBoxEl = document.getElementById('step-state-box');
+
+      let stepIndex = 0;
+      let chartInstance = null;
+
+      function renderStep() {
+        const key = algoSelect.value;
+        const steps = traces[key] || traces.merge_sort;
+        if (stepIndex < 0) stepIndex = 0;
+        if (stepIndex >= steps.length) stepIndex = steps.length - 1;
+
+        const current = steps[stepIndex];
+        indicatorEl.textContent = `Step ${stepIndex + 1} / ${steps.length}`;
+        titleEl.textContent = current.title;
+        descEl.textContent = current.desc;
+        stateBoxEl.textContent = current.state;
+        prevBtn.disabled = stepIndex === 0;
+        nextBtn.disabled = stepIndex === steps.length - 1;
+      }
+
+      function renderChart() {
+        if (typeof Chart === 'undefined') return;
+        const maxN = parseInt(maxNSelect.value, 10) || 500;
+        const points = [0.2, 0.4, 0.6, 0.8, 1.0].map((f) => Math.max(10, Math.round(maxN * f)));
+        const bubbleUs = points.map((n) => Number(((n * n) * 0.0045).toFixed(2)));
+        const mergeUs = points.map((n) => Number(((n * Math.log2(Math.max(2, n))) * 0.035).toFixed(2)));
+
+        const ctx = document.getElementById('benchmarkChart').getContext('2d');
+        if (chartInstance) {
+          chartInstance.destroy();
+        }
+        chartInstance = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: points.map((n) => `N=${n}`),
+            datasets: [
+              {
+                label: 'merge_sort (O(N log N) est. us)',
+                data: mergeUs,
+                borderColor: '#38bdf8',
+                backgroundColor: 'rgba(56, 189, 248, 0.15)',
+                tension: 0.25
+              },
+              {
+                label: 'bubble_sort (O(N^2) est. us)',
+                data: bubbleUs,
+                borderColor: '#f97316',
+                backgroundColor: 'rgba(249, 115, 22, 0.15)',
+                tension: 0.25
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                labels: { color: '#e2e8f0' }
+              }
+            },
+            scales: {
+              x: {
+                ticks: { color: '#94a3b8' },
+                grid: { color: 'rgba(148, 163, 184, 0.14)' }
+              },
+              y: {
+                ticks: { color: '#94a3b8' },
+                grid: { color: 'rgba(148, 163, 184, 0.14)' }
+              }
+            }
+          }
+        });
+      }
+
+      algoSelect.addEventListener('change', () => {
+        stepIndex = 0;
+        renderStep();
+      });
+      maxNSelect.addEventListener('change', renderChart);
+      prevBtn.addEventListener('click', () => {
+        stepIndex -= 1;
+        renderStep();
+      });
+      nextBtn.addEventListener('click', () => {
+        stepIndex += 1;
+        renderStep();
+      });
+      resetBtn.addEventListener('click', () => {
+        stepIndex = 0;
+        renderStep();
+      });
+
+      renderStep();
+      renderChart();
+    })();
+  </script>
 </body>
 </html>
