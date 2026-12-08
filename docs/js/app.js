@@ -51,8 +51,14 @@ LIMIT 25;`,
   );
 
   let latestReport = null;
+  let buttonResetTimer = null;
 
   document.addEventListener("DOMContentLoaded", () => {
+    if (!Engine) {
+      console.error("GuardrailEngine did not load. Check that docs/js/guardrail_engine.js is included before app.js.");
+      return;
+    }
+
     bindTabs();
     bindPresets();
     bindGuardrailActions();
@@ -63,7 +69,7 @@ LIMIT 25;`,
     document.getElementById("schema-spec-input").value = DEFAULT_SCHEMA_SPEC;
     document.getElementById("json-payload-input").value = DEFAULT_JSON_PAYLOAD;
 
-    runInspection();
+    runInspection({ showButtonFeedback: false });
     runSchemaValidation();
   });
 
@@ -94,23 +100,48 @@ LIMIT 25;`,
         const key = btn.dataset.preset;
         if (Object.prototype.hasOwnProperty.call(PRESETS, key)) {
           document.getElementById("guardrail-input").value = PRESETS[key];
-          runInspection();
+          runInspection({ showButtonFeedback: false });
         }
       });
     });
   }
 
   function bindGuardrailActions() {
-    document.getElementById("inspect-btn").addEventListener("click", runInspection);
-    document.getElementById("guardrail-input").addEventListener("input", runInspection);
-    document.getElementById("download-report-btn").addEventListener("click", downloadAuditReport);
+    const inspectBtn = document.getElementById("inspect-btn");
+    const inputArea = document.getElementById("guardrail-input");
+    const downloadBtn = document.getElementById("download-report-btn");
+
+    inspectBtn.addEventListener("click", () => {
+      runInspection({ showButtonFeedback: true });
+    });
+
+    inputArea.addEventListener("input", () => {
+      runInspection({ showButtonFeedback: false });
+    });
+
+    downloadBtn.addEventListener("click", downloadAuditReport);
   }
 
   function bindSchemaActions() {
     document.getElementById("validate-schema-btn").addEventListener("click", runSchemaValidation);
   }
 
-  function runInspection() {
+  function flashInspectButton() {
+    const inspectBtn = document.getElementById("inspect-btn");
+    if (!inspectBtn) return;
+
+    inspectBtn.textContent = "Scored";
+    if (buttonResetTimer !== null) {
+      clearTimeout(buttonResetTimer);
+    }
+    buttonResetTimer = setTimeout(() => {
+      inspectBtn.textContent = "Inspect & Score Risk";
+      buttonResetTimer = null;
+    }, 900);
+  }
+
+  function runInspection(options) {
+    const opts = options && typeof options === "object" ? options : {};
     const rawInput = document.getElementById("guardrail-input").value;
     latestReport = Engine.buildAuditReport(rawInput);
 
@@ -125,9 +156,15 @@ LIMIT 25;`,
       gateCard.classList.add("gate-allow");
     }
 
+    const checkedTime = new Date().toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit"
+    });
+
     document.getElementById("gate-decision").textContent = latestReport.gate;
     document.getElementById("risk-score").textContent = `${latestReport.riskScore} / 100`;
-    document.getElementById("gate-summary").textContent = latestReport.summary;
+    document.getElementById("gate-summary").textContent = `${latestReport.summary} (Checked at ${checkedTime})`;
 
     // Plain-English explanation
     document.getElementById("plain-english-text").textContent = latestReport.plainEnglishExplanation;
@@ -162,11 +199,15 @@ LIMIT 25;`,
     }
 
     document.getElementById("audit-json-output").textContent = JSON.stringify(latestReport, null, 2);
+
+    if (opts.showButtonFeedback) {
+      flashInspectButton();
+    }
   }
 
   function downloadAuditReport() {
     if (!latestReport) {
-      runInspection();
+      runInspection({ showButtonFeedback: false });
     }
     const jsonString = JSON.stringify(latestReport, null, 2);
     const blob = new Blob([jsonString], { type: "application/json;charset=utf-8" });
