@@ -1,6 +1,6 @@
 # Deterministic AI Output & SQL Guardrail Engine
 
-A zero-cost ($0/month), zero-API-key **Deterministic AI Output & SQL Guardrail Engine**, **JSON Schema Validator**, and **Plain-English Explainer** that runs directly in the browser on GitHub Pages.
+A deterministic AI output guardrail engine, JSON schema validator, and plain-English SQL/code explainer that runs in the browser with zero external dependencies or API calls.
 
 When AI agents generate SQL queries, Python/JavaScript code, or JSON payloads, they can produce destructive statements, leak secrets, or break data contracts. This engine inspects inputs before execution using fast, predictable rules.
 
