@@ -39,25 +39,3 @@ flowchart LR
     AUDIT --> UI[GitHub Pages Web App\ndocs/index.html + app.js]
     UI --> DL[Download JSON Report]
 ```
-+-----------------------------------+
-| AI Output or User Input           |
-| (SQL Query, Code Snippet, or JSON)|
-+-----------------+-----------------+
-                  |
-                  v
-+-----------------------------------+
-| guardrail_engine.js (Zero Cost)   |
-|  1. Tokenizer (words, strings, ;) |
-|  2. Safety Rules & Risk Score     |
-|  3. JSON Schema Contract Check    |
-|  4. Plain-English Explainer       |
-+-----------------+-----------------+
-                  |
-       +----------+----------+
-       |                     |
-       v                     v
-+--------------+     +---------------+
-| Gate Badge   |     | JSON Audit    |
-| ALLOW / WARN |     | Report +      |
-| / BLOCK      |     | Download      |
-+--------------+     +---------------+
