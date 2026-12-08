@@ -35,6 +35,21 @@ flowchart LR
     INPUT[User / AI Output\nSQL, Code, or JSON] --> ENGINE[guardrail_engine.js\nTokenizer + Rules + Schema]
     ENGINE --> GATE{Gate Decision\nALLOW / WARN / BLOCK}
     GATE --> EXPLAIN[Plain-English Explainer\nClause-by-Clause Summary]
+```
+
+## Repro & Verification Steps
+
+1. **Run the test suite:** Execute `node --test` (or your `node:test` runner script) and confirm all 24 test cases pass with zero external dependencies required.
+2. **Decision tier verification:** Test sample inputs across `ALLOW`, `WARN`, and `BLOCK` paths and verify each returns the expected decision, triggered rules, and plain-English explanation.
+3. **Schema & contract validation:** Pass both valid and malformed payloads/SQL outputs through the JSON schema contract validator to confirm required fields, types, and constraint violations are caught deterministically.
+4. **Report export check:** Generate a report output and inspect the serialized structure/fields to confirm deterministic formatting and complete rule traceability.
+
+## Runbook & Troubleshooting
+
+- **Tokenizer edge cases on SQL/code:** Verify how quotes, escaped characters, identifiers, comments, and whitespace are tokenized so keywords inside strings or comments do not unexpectedly trigger or evade rules.
+- **Ambiguous WARN vs. BLOCK thresholds:** Document exact rule weights/severities so contributors understand why a pattern warns rather than blocks, and keep rule evaluation order deterministic.
+- **Schema validator drift:** When adding new fields to guardrail findings or reports, update the schema contract and fixture tests together so downstream consumers do not break.
+- **Node version mismatch:** Confirm the runtime supports the `node:test` and `node:assert/strict` APIs used in the test suite (Node 18+ / 20+ recommended).
     GATE --> AUDIT[Validated JSON Audit Report\nRule IDs + Risk Score + Fixes]
     AUDIT --> UI[GitHub Pages Web App\ndocs/index.html + app.js]
     UI --> DL[Download JSON Report]
