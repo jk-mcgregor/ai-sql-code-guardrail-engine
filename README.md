@@ -53,4 +53,3 @@ flowchart LR
     GATE --> AUDIT[Validated JSON Audit Report\nRule IDs + Risk Score + Fixes]
     AUDIT --> UI[GitHub Pages Web App\ndocs/index.html + app.js]
     UI --> DL[Download JSON Report]
-```
