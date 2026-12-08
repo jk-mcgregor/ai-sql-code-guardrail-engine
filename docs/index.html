@@ -4,142 +4,129 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Deterministic AI Output &amp; SQL Guardrail Engine</title>
-  <link rel="stylesheet" href="style.css?v=2" />
-  <script src="js/guardrail_engine.js?v=2" defer></script>
-  <script src="js/app.js?v=2" defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="guardrail.js" defer></script>
 </head>
 <body>
-  <header class="header">
+  <header class="site-header">
     <div class="container header-row">
       <div>
-        <h1>AI Output &amp; SQL Guardrail Engine</h1>
-        <p class="subtitle">Deterministic Rule, Schema &amp; Plain-English Gate for AI-Generated SQL and Code</p>
+        <div class="brand-eyebrow">Deterministic Guardrails &bull; AI Output &amp; SQL &bull; Node.js</div>
+        <h1>Deterministic AI Output &amp; SQL Guardrail Engine</h1>
+        <p class="subtitle">Policy Tier Evaluation (ALLOW / WARN / BLOCK), JSON Schema Contracts &amp; Traceable Audit Reports</p>
       </div>
-      <span class="pill-free">Zero Dependencies</span>
+      <div class="header-actions">
+        <button id="toggle-runbook-btn" class="btn btn-outline" aria-expanded="false" aria-controls="runbook-drawer">
+          Runbook &amp; Repro
+        </button>
+      </div>
     </div>
   </header>
 
-  <main class="container">
-    <!-- Top Mode Tabs -->
-    <nav class="mode-tabs" aria-label="Workspace Tabs">
-      <button id="tab-guardrail" class="mode-tab active" type="button">
-        SQL &amp; Code Guardrail Inspector
-      </button>
-      <button id="tab-schema" class="mode-tab" type="button">
-        Test Custom JSON Schema Contract
-      </button>
-    </nav>
-
-    <!-- Tab 1: SQL & Code Guardrail Inspector -->
-    <section id="panel-guardrail" class="workspace-grid">
-      <!-- Input & Presets Column -->
-      <div class="card">
-        <h2>1. Paste AI Output or Pick a Preset</h2>
-        <div class="preset-bar">
-          <button class="btn btn-preset" data-preset="safe_sql" type="button">
-            Safe Analytical Query
-          </button>
-          <button class="btn btn-preset" data-preset="unbounded_delete" type="button">
-            AI Hallucinated Unbounded DELETE
-          </button>
-          <button class="btn btn-preset" data-preset="sql_injection" type="button">
-            SQL Injection Payload
-          </button>
-          <button class="btn btn-preset" data-preset="secret_leak" type="button">
-            Hardcoded API Secret Leak
-          </button>
+  <!-- Expandable Runbook & Repro Notes Drawer -->
+  <section id="runbook-drawer" class="runbook-drawer hidden" aria-label="Runbook and Repro Notes">
+    <div class="container">
+      <div class="runbook-drawer-header">
+        <h2>Runbook &amp; Repro Notes</h2>
+        <button id="close-runbook-btn" class="btn btn-secondary btn-small" aria-label="Close Runbook &amp; Repro Notes">
+          Close &times;
+        </button>
+      </div>
+      <p class="runbook-intro">
+        Verification steps, decision-tier checks, schema validation, and operational troubleshooting for <code>ai-sql-code-guardrail-engine</code>:
+      </p>
+      <div class="runbook-grid">
+        <div class="runbook-panel">
+          <h3>Repro &amp; Verification Steps</h3>
+          <ul>
+            <li><strong>Run the test suite:</strong> Execute <code>node --test</code> (or your <code>node:test</code> runner script) and confirm all 24 test cases pass with zero external dependencies required.</li>
+            <li><strong>Decision tier verification:</strong> Test sample inputs across <code>ALLOW</code>, <code>WARN</code>, and <code>BLOCK</code> paths and verify each returns the expected decision, triggered rules, and plain-English explanation.</li>
+            <li><strong>Schema &amp; contract validation:</strong> Pass both valid and malformed payloads/SQL outputs through the JSON schema contract validator to confirm required fields, types, and constraint violations are caught deterministically.</li>
+            <li><strong>Report export check:</strong> Generate a report output and inspect the serialized structure/fields to confirm deterministic formatting and complete rule traceability.</li>
+          </ul>
         </div>
+        <div class="runbook-panel">
+          <h3>Runbook &amp; Troubleshooting</h3>
+          <ul>
+            <li><strong>Tokenizer edge cases on SQL/code:</strong> Verify how quotes, escaped characters, identifiers, comments, and whitespace are tokenized so keywords inside strings or comments do not unexpectedly trigger or evade rules.</li>
+            <li><strong>Ambiguous WARN vs. BLOCK thresholds:</strong> Document exact rule weights/severities so contributors understand why a pattern warns rather than blocks, and keep rule evaluation order deterministic.</li>
+            <li><strong>Schema validator drift:</strong> When adding new fields to guardrail findings or reports, update the schema contract and fixture tests together so downstream consumers do not break.</li>
+            <li><strong>Node version mismatch:</strong> Confirm the runtime supports the <code>node:test</code> and <code>node:assert/strict</code> APIs used in the test suite (Node 18+ / 20+ recommended).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
 
-        <label for="guardrail-input" class="label">SQL Query or Code Snippet</label>
-        <textarea id="guardrail-input" rows="8" spellcheck="false"></textarea>
-
-        <div class="button-row">
-          <button id="inspect-btn" class="btn btn-primary" type="button">
-            Inspect &amp; Score Risk
-          </button>
-          <button id="download-report-btn" class="btn btn-secondary" type="button">
-            Download JSON Report
-          </button>
+  <main class="container main-content">
+    <section class="card controls-card" aria-label="Guardrail Evaluation Controls">
+      <div class="controls-grid">
+        <div>
+          <label for="preset-select">Sample Payload / SQL Scenario</label>
+          <select id="preset-select">
+            <option value="allow_select">ALLOW: Parameterized Read-Only SELECT</option>
+            <option value="warn_broad_scan">WARN: Unbounded SELECT * &amp; Missing WHERE</option>
+            <option value="block_destructive">BLOCK: Unscoped DELETE / DROP DDL &amp; Tautology</option>
+            <option value="comment_string_edge">EDGE CASE: SQL Keywords Inside Strings &amp; Comments</option>
+            <option value="invalid_schema">CONTRACT CHECK: Malformed Payload / Missing Fields</option>
+          </select>
+        </div>
+        <div>
+          <label for="policy-mode-select">Policy Threshold Profile</label>
+          <select id="policy-mode-select">
+            <option value="standard" selected>Standard Enterprise Policy (Deterministic Order)</option>
+            <option value="strict">Strict Production Policy (Escalate High-Weight Warns)</option>
+          </select>
         </div>
       </div>
 
-      <!-- Results Column -->
-      <div class="results-stack">
-        <!-- Gate & Risk Score Banner -->
-        <div id="gate-card" class="card gate-allow">
-          <div class="gate-header">
-            <div>
-              <span class="gate-caption">Gate Decision</span>
-              <div id="gate-decision" class="gate-title">PENDING</div>
-            </div>
-            <div class="score-box">
-              <span class="gate-caption">Risk Score</span>
-              <div id="risk-score" class="score-value">-- / 100</div>
-            </div>
-          </div>
-          <p id="gate-summary" class="gate-summary"></p>
-        </div>
+      <div class="input-group">
+        <label for="payload-input">AI Output / Candidate SQL Payload</label>
+        <textarea id="payload-input" class="code-textarea" rows="5" spellcheck="false"></textarea>
+      </div>
 
-        <!-- Plain-English Explainer -->
-        <div class="card">
-          <h2>2. Plain-English Explainer</h2>
-          <p id="plain-english-text" class="explainer-text"></p>
-        </div>
-
-        <!-- Findings & Remediation -->
-        <div class="card">
-          <h2>3. Triggered Rules &amp; Remediation</h2>
-          <ul id="findings-list" class="clean-list"></ul>
-          <h3 class="sub-label">How to Fix</h3>
-          <ul id="remediation-list" class="clean-list"></ul>
-        </div>
-
-        <!-- Validated JSON Audit Report -->
-        <div class="card">
-          <div class="card-top-flex">
-            <h2>4. Validated JSON Audit Report</h2>
-            <span id="audit-contract-badge" class="badge-ok">Awaiting Inspection</span>
-          </div>
-          <pre id="audit-json-output" class="code-panel"></pre>
-        </div>
+      <div class="action-bar">
+        <button id="evaluate-btn" class="btn btn-primary">Evaluate Guardrails</button>
+        <button id="export-report-btn" class="btn btn-outline">Export JSON Report</button>
+        <button id="reset-btn" class="btn btn-secondary">Reset Sample</button>
+        <span id="decision-badge" class="decision-badge decision-allow">DECISION: ALLOW</span>
       </div>
     </section>
 
-    <!-- Tab 2: Custom JSON Schema Contract Tester -->
-    <section id="panel-schema" class="card hidden">
-      <h2>Test Custom JSON Schema Contract</h2>
-      <p class="muted">
-        Check whether an AI-generated JSON response matches required fields and data types
-        (<code>string</code>, <code>number</code>, <code>boolean</code>, <code>object</code>, <code>array</code>).
-      </p>
-
-      <div class="schema-grid">
-        <div>
-          <label for="schema-spec-input" class="label">Schema Contract (JSON)</label>
-          <textarea id="schema-spec-input" rows="10" spellcheck="false"></textarea>
+    <section class="lab-grid">
+      <div class="card">
+        <div class="card-header">
+          <h2>Guardrail Decision &amp; Explanation</h2>
+          <span id="schema-status-pill" class="pill pill-valid">Schema: Valid</span>
         </div>
-        <div>
-          <label for="json-payload-input" class="label">Sample AI JSON Response</label>
-          <textarea id="json-payload-input" rows="10" spellcheck="false"></textarea>
+        <h3 id="explanation-title" class="step-title">Plain-English Evaluation Summary</h3>
+        <p id="explanation-text" class="step-desc"></p>
+
+        <div class="sub-panel">
+          <div class="sub-panel-header">
+            <h3>Triggered Rules &amp; Deterministic Weights</h3>
+            <span id="rule-count-label" class="muted-text">0 rules matched</span>
+          </div>
+          <ul id="triggered-rules-list" class="rule-list"></ul>
         </div>
       </div>
 
-      <div class="button-row">
-        <button id="validate-schema-btn" class="btn btn-primary" type="button">
-          Validate JSON Contract
-        </button>
+      <div class="card">
+        <div class="card-header">
+          <h2>Serialized Report &amp; Traceability</h2>
+          <span id="report-format-label" class="muted-text">Deterministic JSON</span>
+        </div>
+        <pre id="report-output-box" class="state-box"></pre>
       </div>
-
-      <div id="schema-validation-result" class="schema-result-box"></div>
     </section>
   </main>
 
-  <footer class="footer">
+  <footer class="site-footer">
     <div class="container">
-      <p>
-        <strong>Disclaimer:</strong> Independent technical portfolio project. Not affiliated with
-        The Walt Disney Company or any AI vendor. Runs locally in the browser with no external API calls.
-      </p>
+      <p>Deterministic AI Output &amp; SQL Guardrail Engine &bull; Policy Evaluation, Schema Contracts &amp; Audit Traceability</p>
     </div>
   </footer>
 </body>
