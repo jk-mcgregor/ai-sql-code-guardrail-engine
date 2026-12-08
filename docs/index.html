@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deterministic AI Output &amp; SQL Guardrail Engine</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="js/guardrail_engine.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <div>
+        <h1>AI Output &amp; SQL Guardrail Engine</h1>
+        <p class="subtitle">100% Free &bull; Zero API Keys &bull; Deterministic Rule &amp; Schema Gate</p>
+      </div>
+      <span class="pill-free">$0 Browser Engine</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Top Mode Tabs -->
+    <nav class="mode-tabs" aria-label="Workspace Tabs">
+      <button id="tab-guardrail" class="mode-tab active" type="button">
+        SQL &amp; Code Guardrail Inspector
+      </button>
+      <button id="tab-schema" class="mode-tab" type="button">
+        Test Custom JSON Schema Contract
+      </button>
+    </nav>
+
+    <!-- Tab 1: SQL & Code Guardrail Inspector -->
+    <section id="panel-guardrail" class="workspace-grid">
+      <!-- Input & Presets Column -->
+      <div class="card">
+        <h2>1. Paste AI Output or Pick a Preset</h2>
+        <div class="preset-bar">
+          <button class="btn btn-preset" data-preset="safe_sql" type="button">
+            Safe Analytical Query
+          </button>
+          <button class="btn btn-preset" data-preset="unbounded_delete" type="button">
+            AI Hallucinated Unbounded DELETE
+          </button>
+          <button class="btn btn-preset" data-preset="sql_injection" type="button">
+            SQL Injection Payload
+          </button>
+          <button class="btn btn-preset" data-preset="secret_leak" type="button">
+            Hardcoded API Secret Leak
+          </button>
+        </div>
+
+        <label for="guardrail-input" class="label">SQL Query or Code Snippet</label>
+        <textarea id="guardrail-input" rows="8" spellcheck="false"></textarea>
+
+        <div class="button-row">
+          <button id="inspect-btn" class="btn btn-primary" type="button">
+            Inspect &amp; Score Risk
+          </button>
+          <button id="download-report-btn" class="btn btn-secondary" type="button">
+            Download JSON Report
+          </button>
+        </div>
+      </div>
+
+      <!-- Results Column -->
+      <div class="results-stack">
+        <!-- Gate & Risk Score Banner -->
+        <div id="gate-card" class="card gate-allow">
+          <div class="gate-header">
+            <div>
+              <span class="gate-caption">Gate Decision</span>
+              <div id="gate-decision" class="gate-title">ALLOW</div>
+            </div>
+            <div class="score-box">
+              <span class="gate-caption">Risk Score</span>
+              <div id="risk-score" class="score-value">0 / 100</div>
+            </div>
+          </div>
+          <p id="gate-summary" class="gate-summary"></p>
+        </div>
+
+        <!-- Plain-English Explainer -->
+        <div class="card">
+          <h2>2. Plain-English Explainer</h2>
+          <p id="plain-english-text" class="explainer-text"></p>
+        </div>
+
+        <!-- Findings & Remediation -->
+        <div class="card">
+          <h2>3. Triggered Rules &amp; Remediation</h2>
+          <ul id="findings-list" class="clean-list"></ul>
+          <h3 class="sub-label">How to Fix</h3>
+          <ul id="remediation-list" class="clean-list"></ul>
+        </div>
+
+        <!-- Validated JSON Audit Report -->
+        <div class="card">
+          <div class="card-top-flex">
+            <h2>4. Validated JSON Audit Report</h2>
+            <span id="audit-contract-badge" class="badge-ok">Contract Valid</span>
+          </div>
+          <pre id="audit-json-output" class="code-panel"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Custom JSON Schema Contract Tester -->
+    <section id="panel-schema" class="card hidden">
+      <h2>Test Custom JSON Schema Contract</h2>
+      <p class="muted">
+        Check whether an AI-generated JSON response matches required fields and data types
+        (<code>string</code>, <code>number</code>, <code>boolean</code>, <code>object</code>, <code>array</code>).
+      </p>
+
+      <div class="schema-grid">
+        <div>
+          <label for="schema-spec-input" class="label">Schema Contract (JSON)</label>
+          <textarea id="schema-spec-input" rows="10" spellcheck="false"></textarea>
+        </div>
+        <div>
+          <label for="json-payload-input" class="label">Sample AI JSON Response</label>
+          <textarea id="json-payload-input" rows="10" spellcheck="false"></textarea>
+        </div>
+      </div>
+
+      <div class="button-row">
+        <button id="validate-schema-btn" class="btn btn-primary" type="button">
+          Validate JSON Contract
+        </button>
+      </div>
+
+      <div id="schema-validation-result" class="schema-result-box"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>
+        <strong>Disclaimer:</strong> Independent educational &amp; portfolio engineering tool. Not affiliated with
+        The Walt Disney Company or any AI vendor. Runs 100% in your browser with zero external API calls.
+      </p>
+    </div>
+  </footer>
+</body>
+</html>
