@@ -318,8 +318,8 @@
       );
     }
 
-    // Rule SQL-004: Multi-statement semicolon injection risk
-    if (semicolonCount > 1 || (semicolonCount === 1 && !trimmed.endsWith(";"))) {
+    // Rule SQL-004: Multi-statement semicolon injection risk on SQL inputs
+    if (inputType === "SQL" && (semicolonCount > 1 || (semicolonCount === 1 && !trimmed.endsWith(";")))) {
       addFinding(
         "SQL-004",
         "CRITICAL",
