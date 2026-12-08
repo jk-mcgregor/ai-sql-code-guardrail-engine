@@ -369,11 +369,11 @@
     }
 
     // Rule CODE-001: Dynamic evaluation / OS shell execution
-    if (/\b(eval\s*\(|new\s+Function\s*\(|os\.system\s*\(|subprocess\.(run|Popen|call)\s*\(|child_process\.exec)\b/.test(trimmed)) {
+    if (/\b(?:eval\s*\(|new\s+Function\s*\(|os\.system\s*\(|subprocess\.(?:run|Popen|call)\s*\(|child_process\.exec\s*\()/i.test(trimmed)) {
       addFinding(
         "CODE-001",
         "HIGH",
-        60,
+        70,
         "Dynamic code evaluation or shell execution call detected.",
         "Avoid eval() and shell strings; use safe structured APIs and explicit argument arrays."
       );
