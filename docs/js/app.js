@@ -55,7 +55,7 @@ LIMIT 25;`,
 
   document.addEventListener("DOMContentLoaded", () => {
     if (!Engine) {
-      console.error("GuardrailEngine did not load. Check that docs/js/guardrail_engine.js is included before app.js.");
+      console.error("GuardrailEngine did not load. Check that js/guardrail_engine.js is included before js/app.js.");
       return;
     }
 
@@ -64,12 +64,12 @@ LIMIT 25;`,
     bindGuardrailActions();
     bindSchemaActions();
 
-    // Load default preset and schema sample on startup
+    // Load starter preset and schema sample without auto-scoring the guardrail panel
     document.getElementById("guardrail-input").value = PRESETS.safe_sql;
     document.getElementById("schema-spec-input").value = DEFAULT_SCHEMA_SPEC;
     document.getElementById("json-payload-input").value = DEFAULT_JSON_PAYLOAD;
 
-    runInspection({ showButtonFeedback: false });
+    setAwaitingInspectionState("Preset loaded. Click Inspect & Score Risk to evaluate.");
     runSchemaValidation();
   });
 
@@ -100,7 +100,8 @@ LIMIT 25;`,
         const key = btn.dataset.preset;
         if (Object.prototype.hasOwnProperty.call(PRESETS, key)) {
           document.getElementById("guardrail-input").value = PRESETS[key];
-          runInspection({ showButtonFeedback: false });
+          latestReport = null;
+          setAwaitingInspectionState("Preset loaded into editor. Click Inspect & Score Risk to run evaluation.");
         }
       });
     });
@@ -116,7 +117,8 @@ LIMIT 25;`,
     });
 
     inputArea.addEventListener("input", () => {
-      runInspection({ showButtonFeedback: false });
+      latestReport = null;
+      setAwaitingInspectionState("Input modified. Click Inspect & Score Risk to score current text.");
     });
 
     downloadBtn.addEventListener("click", downloadAuditReport);
@@ -124,6 +126,25 @@ LIMIT 25;`,
 
   function bindSchemaActions() {
     document.getElementById("validate-schema-btn").addEventListener("click", runSchemaValidation);
+  }
+
+  function setAwaitingInspectionState(summaryMessage) {
+    const gateCard = document.getElementById("gate-card");
+    gateCard.classList.remove("gate-allow", "gate-warn", "gate-block");
+    gateCard.classList.add("gate-allow");
+
+    document.getElementById("gate-decision").textContent = "PENDING";
+    document.getElementById("risk-score").textContent = "-- / 100";
+    document.getElementById("gate-summary").textContent = summaryMessage;
+    document.getElementById("plain-english-text").textContent = "No inspection run yet for the current input.";
+    document.getElementById("findings-list").innerHTML = "<li>Click Inspect &amp; Score Risk to analyze rules.</li>";
+    document.getElementById("remediation-list").innerHTML = "<li>Remediation steps appear after inspection.</li>";
+
+    const badgeEl = document.getElementById("audit-contract-badge");
+    badgeEl.textContent = "Awaiting Inspection";
+    badgeEl.className = "badge-ok";
+
+    document.getElementById("audit-json-output").textContent = "{}";
   }
 
   function flashInspectButton() {
